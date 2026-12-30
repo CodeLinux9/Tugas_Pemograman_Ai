@@ -189,6 +189,68 @@ Buka terminal baru dari root project (`REPOSITORY/`):
 
 ---
 
+## Konfigurasi Google OAuth 2.0
+
+Langkah ini **opsional** — hanya diperlukan jika Anda ingin mengaktifkan tombol **Lanjutkan dengan Google** pada halaman Masuk (`/login`) dan Daftar Akun (`/register`). Login dan registrasi manual tetap berjalan tanpa konfigurasi ini.
+
+### 1. Membuat Google Cloud Project
+1. Buka [Google Cloud Console](https://console.cloud.google.com/) dan masuk menggunakan akun Google Anda.
+2. Klik pemilih project di bagian kiri atas, lalu pilih **New Project**.
+3. Isi nama project (misalnya `HairAI-Local`) dan klik **Create**, lalu pastikan project tersebut aktif.
+
+### 2. Mengaktifkan Google Auth Platform (OAuth Consent Screen)
+1. Buka menu **Google Auth Platform** (atau **APIs & Services → OAuth consent screen**).
+2. Jika diminta melakukan konfigurasi awal, klik **Get Started**:
+   - **App name:** `HairAI`
+   - **User support email:** email Google Anda
+   - **Audience / User Type:** pilih **External**
+   - **Contact Information:** email Google Anda
+3. Simpan konfigurasi. Selama status aplikasi masih **Testing**, tambahkan email Google yang akan dipakai untuk pengujian ke daftar **Test users** (pada menu **Audience**).
+
+### 3. Membuat OAuth Client ID
+1. Di dalam **Google Auth Platform**, buka menu **Clients** (atau **APIs & Services → Credentials → Create Credentials → OAuth client ID**).
+2. Pada **Application type**, pilih **Web application**.
+3. Beri nama client (misalnya `HairAI Web Local`).
+
+### 4. Mengatur Authorized JavaScript Origins
+Tambahkan origin frontend lokal berikut pada bagian **Authorized JavaScript origins**:
+```text
+http://localhost:5173
+http://127.0.0.1:5173
+```
+
+### 5. Mengatur Authorized Redirect URIs
+Tambahkan redirect URI berikut pada bagian **Authorized redirect URIs** (harus sama persis dengan `GOOGLE_CALLBACK_URL` di backend):
+```text
+http://localhost:5173
+```
+Klik **Create** untuk menyelesaikan pembuatan client.
+
+### 6. Mengambil Client ID dan Client Secret
+Setelah OAuth Client berhasil dibuat, salin nilai **Client ID** dan **Client Secret** yang ditampilkan pada pop-up (atau halaman detail client).
+
+### 7. Memasukkan Credential ke File `.env`
+1. Buka `backend/.env` dan isi variabel berikut:
+   ```env
+   GOOGLE_CLIENT_ID=ISI_CLIENT_ID_GOOGLE_ANDA
+   GOOGLE_CLIENT_SECRET=ISI_CLIENT_SECRET_GOOGLE_ANDA
+   GOOGLE_CALLBACK_URL=http://localhost:5173
+   ```
+2. Buka `frontend/.env` dan isi `VITE_GOOGLE_CLIENT_ID` dengan **Client ID yang sama**:
+   ```env
+   VITE_API_BASE_URL=http://localhost:8000
+   VITE_GOOGLE_CLIENT_ID=ISI_CLIENT_ID_GOOGLE_ANDA
+   ```
+3. **Restart** server backend (`python manage.py runserver`) dan frontend (`npm run dev`) agar perubahan `.env` terbaca.
+
+### 8. Menguji Google Login
+1. Buka `http://localhost:5173/register` atau `http://localhost:5173/login`.
+2. Klik tombol **Lanjutkan dengan Google**.
+3. Pilih akun Google Anda (pastikan sudah masuk daftar **Test users** jika app masih berstatus *Testing*) dan berikan izin akses profil & email.
+4. Jika berhasil, backend memverifikasi token Google melalui `POST /api/v1/auth/google/`, mengembalikan JWT token, dan mengarahkan Anda ke halaman utama **Obrolan AI**.
+
+---
+
 ## F. Ollama Installation and Configuration
 
 1. **Instal Ollama** dari [ollama.com/download](https://ollama.com/download) untuk Windows.

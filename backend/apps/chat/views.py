@@ -1,5 +1,6 @@
 import uuid
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.utils import timezone
@@ -16,18 +17,28 @@ from config.permissions import IsSessionOwner
 class ChatSessionListView(APIView):
     """
     POST /api/v1/chat/sessions/ - Create new session (requires style_category: 'male' or 'female')
-    GET /api/v1/chat/sessions/ - List user's sessions (Authenticated only)
+    GET /api/v1/chat/sessions/ - List user's sessions (returns empty list for guest users)
     """
-    def get(self, request):
-        if not request.user.is_authenticated:
-            return api_error_response(
-                message="Autentikasi diperlukan untuk melihat riwayat sesi percakapan",
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                code="UNAUTHORIZED"
-            )
+    permission_classes = [AllowAny]
 
+    def get(self, request):
         page = int(request.query_params.get('page', 1))
         limit = min(int(request.query_params.get('limit', 10)), 50)
+
+        if not request.user.is_authenticated:
+            return api_success_response(
+                data={
+                    'sessions': [],
+                    'pagination': {
+                        'page': page,
+                        'limit': limit,
+                        'total_count': 0,
+                        'has_next': False
+                    }
+                },
+                message="Daftar sesi chat berhasil diambil"
+            )
+
         offset = (page - 1) * limit
 
         sessions = ChatSession.objects.filter(
@@ -82,6 +93,8 @@ class ChatSessionDetailView(APIView):
     GET /api/v1/chat/sessions/<id>/
     DELETE /api/v1/chat/sessions/<id>/
     """
+    permission_classes = [AllowAny]
+
     def get_object(self, pk, user):
         try:
             # Handle invalid UUID gracefully
@@ -124,6 +137,8 @@ class ChatMessageListView(APIView):
     GET /api/v1/chat/sessions/<session_id>/messages/
     POST /api/v1/chat/sessions/<session_id>/messages/
     """
+    permission_classes = [AllowAny]
+
     def get_session(self, session_id, user):
         try:
             # Handle invalid UUID gracefully
@@ -362,6 +377,8 @@ class ChatSessionSummaryView(APIView):
     GET /api/v1/chat/sessions/<id>/summary/
     Generate printable barbershop consultation summary sheet.
     """
+    permission_classes = [AllowAny]
+
     def get(self, request, pk):
         try:
             try:

@@ -17,7 +17,7 @@ Banyak orang kesulitan menentukan gaya rambut yang cocok karena tidak mengetahui
 3. Menyajikan gambar referensi gaya rambut 3 sudut pandang (*tampak depan, samping, dan belakang*) sesuai hasil analisis dan preferensi gender pengguna.
 
 ### Cara Kerja Aplikasi Secara Umum
-1. Pengguna mendaftar atau masuk menggunakan akun manual (email & kata sandi) atau **Google OAuth 2.0**.
+1. Pengguna dapat **langsung mengakses Obrolan AI dan Deteksi Wajah tanpa perlu login** (akses tamu), atau memilih masuk/daftar menggunakan akun manual (email & kata sandi) maupun **Google OAuth 2.0** untuk menyimpan riwayat percakapan per akun.
 2. Pengguna memilih preferensi kategori (**Pria** / **Wanita**) pada halaman **Obrolan AI** atau langsung menggunakan fitur **Deteksi Wajah**.
 3. Saat foto diunggah, backend menjalankan **Face Detection** (YOLO Face / fallback OpenCV Haar Cascade) untuk memvalidasi dan memotong area wajah, lalu **FaceShapeClassifier (YOLO11n-cls)** mengklasifikasikan bentuk wajah beserta tingkat keyakinan (*confidence score*).
 4. Backend mengambil daftar gaya rambut yang relevan dari database (`model_rambut`) dan mengirim konteks percakapan + data katalog ke **Ollama (`qwen3.5:4b`)**.
@@ -29,8 +29,10 @@ Banyak orang kesulitan menentukan gaya rambut yang cocok karena tidak mengetahui
 
 Fitur yang telah diimplementasikan pada project HairAI:
 
-- **Autentikasi Lengkap & Keamanan Akun:**
-  - Registrasi manual (username, email unik, kata sandi ter-hash) dan login berbasis **JWT (`SimpleJWT`)** dengan mekanisme *auto-refresh token*.
+- **Akses Tanpa Login & Autentikasi Opsional:**
+  - Pengguna dapat langsung mencoba **Obrolan AI** (termasuk kirim prompt & unggah foto wajah) dan **Deteksi Wajah** **tanpa wajib login**.
+  - Riwayat obrolan dan jawaban Ollama dari pengguna yang **belum login tetap tersimpan ke dalam database** (sebagai sesi tamu tanpa keterikatan akun), namun **tidak ditampilkan di bagian sidebar riwayat web** demi menjaga privasi antar-pengguna tamu. Sidebar riwayat hanya menampilkan daftar percakapan milik pengguna yang login.
+  - Registrasi manual (username, email unik, kata sandi ter-hash) dan login berbasis **JWT (`SimpleJWT`)** dengan *auto-refresh token* tersedia untuk menyimpan dan mengakses kembali riwayat obrolan per akun di sidebar.
   - Login & Registrasi **Google OAuth 2.0** (`django-allauth` + `dj-rest-auth`) dengan pengisian profil otomatis.
   - Fitur **Lupa Kata Sandi & Reset Kata Sandi** berbasis token acak sekali pakai (berlaku 15 menit, disimpan sebagai hash SHA-256).
 - **Deteksi Wajah & Klasifikasi Bentuk Wajah:**

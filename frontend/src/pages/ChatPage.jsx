@@ -6,7 +6,6 @@ import ChatComposer from '../components/chat/ChatComposer';
 import PillButton from '../components/ui/PillButton';
 import Badge from '../components/ui/Badge';
 import { useChat } from '../hooks/useChat';
-import { isAuthenticated } from '../services/authService';
 
 export default function ChatPage() {
   const navigate = useNavigate();
@@ -96,10 +95,6 @@ export default function ChatPage() {
   const isEmptyState = messages.length === 0;
 
   const handleGuardedSend = (text) => {
-    if (!isAuthenticated()) {
-      navigate('/login', { state: { from: '/' } });
-      return;
-    }
     if (!category) {
       selectGender('male');
     }
@@ -107,10 +102,6 @@ export default function ChatPage() {
   };
 
   const handleGuardedUpload = (file, customText) => {
-    if (!isAuthenticated()) {
-      navigate('/login', { state: { from: '/' } });
-      return;
-    }
     if (!category) {
       selectGender('male');
     }
